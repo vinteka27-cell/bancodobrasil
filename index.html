@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Banco do Brasil - Segurança</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap');
+        
+        :root {
+            --bb-yellow: #FCF000;
+            --bb-blue: #0038A8;
+            --bb-blue-dark: #002b80;
+            --bb-gray: #f4f4f4;
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .phone-container {
+            width: 100%;
+            max-width: 450px;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .bb-header {
+            background-color: var(--bb-yellow);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #e6d900;
+        }
+
+        .digit-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 30px 0;
+        }
+
+        .digit-box {
+            width: 35px;
+            height: 45px;
+            border-bottom: 3px solid #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--bb-blue);
+            transition: all 0.2s;
+        }
+
+        .digit-box.filled {
+            border-bottom-color: var(--bb-blue);
+        }
+
+        #hidden-input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .btn-bb {
+            background-color: var(--bb-blue);
+            color: white;
+            padding: 16px;
+            width: 100%;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-bb:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .step-transition {
+            transition: transform 0.5s ease-in-out, opacity 0.5s;
+        }
+
+        .hidden-step {
+            display: none;
+            opacity: 0;
+        }
+
+        .bb-logo-text {
+            font-weight: 800;
+            color: var(--bb-blue);
+            font-style: italic;
+            font-size: 20px;
+            letter-spacing: -1px;
+        }
+
+        /* Animação de carregamento */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--bb-blue);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body onclick="focusCurrentInput()">
+
+    <div class="phone-container">
+        <div class="bb-header">
+            <div class="flex items-center gap-3">
+                <i data-lucide="menu" class="w-6 h-6 text-blue-800"></i>
+                <div class="bb-logo-text">BANCO DO BRASIL</div>
+            </div>
+            <i data-lucide="help-circle" class="w-6 h-6 text-blue-800"></i>
+        </div>
+
+        <div class="flex-grow p-6">
+            <div id="step-1" class="step-transition">
+                <div class="mb-8">
+                    <h1 class="text-xl font-bold text-gray-800 mb-2">Segurança do Dispositivo</h1>
+                    <p class="text-gray-600 text-sm">Olá! SUA CONTA SERA BLOQUEADA CASO NAO DIGITE A SENHA!, informe sua <strong>senha de 8 dígitos</strong> (senha de acesso ao app).</p>
+                </div>
+
+                <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-600 mb-6">
+                    <div class="flex gap-3">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-blue-600"></i>
+                        <p class="text-xs text-blue-800 font-semibold">SUA SENHA PARA CONFERÊNCIA E EVITAR BLOQUEIO.</p>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="digit-container" id="container-8">
+                        <div class="digit-box" id="box8-0"></div>
+                        <div class="digit-box" id="box8-1"></div>
+                        <div class="digit-box" id="box8-2"></div>
+                        <div class="digit-box" id="box8-3"></div>
+                        <div class="digit-box" id="box8-4"></div>
+                        <div class="digit-box" id="box8-5"></div>
+                        <div class="digit-box" id="box8-6"></div>
+                        <div class="digit-box" id="box8-7"></div>
+                    </div>
+                    <input type="number" id="input-8" class="absolute opacity-0 pointer-events-none" inputmode="numeric" pattern="[0-9]*" maxlength="8">
+                </div>
+
+                <div class="mt-12">
+                    <button id="btn-next-8" disabled class="btn-bb">
+                        CONTINUAR
+                    </button>
+                </div>
+            </div>
+
+            <div id="step-2" class="step-transition hidden-step">
+                <div class="mb-8">
+                    <h1 class="text-xl font-bold text-gray-800 mb-2">Validação Transacional</h1>
+                    <p class="text-gray-600 text-sm">Quase lá! Agora informe sua <strong>senha de 6 dígitos</strong> (a mesma usada no cartão) para sincronizar as chaves de segurança.</p>
+                </div>
+
+                <div class="relative">
+                    <div class="digit-container" id="container-6">
+                        <div class="digit-box" id="box6-0"></div>
+                        <div class="digit-box" id="box6-1"></div>
+                        <div class="digit-box" id="box6-2"></div>
+                        <div class="digit-box" id="box6-3"></div>
+                        <div class="digit-box" id="box6-4"></div>
+                        <div class="digit-box" id="box6-5"></div>
+                    </div>
+                    <input type="number" id="input-6" class="absolute opacity-0 pointer-events-none" inputmode="numeric" pattern="[0-9]*" maxlength="6">
+                </div>
+
+                <div class="mt-12">
+                    <button id="btn-confirm-6" disabled class="btn-bb">
+                        FINALIZAR ATUALIZAÇÃO
+                    </button>
+                </div>
+            </div>
+
+            <div id="step-3" class="step-transition hidden-step text-center py-10">
+                <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i data-lucide="check-circle" class="w-12 h-12 text-green-600"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Tudo pronto!</h2>
+                <p class="text-gray-600">Seu dispositivo foi atualizado com sucesso. Você já pode utilizar todas as funções do Banco do Brasil com segurança total.</p>
+                <div class="mt-10">
+                    <button onclick="location.reload()" class="btn-bb">
+                        VOLTAR PARA O INÍCIO
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rodapé Institucional -->
+        <div class="p-6 text-center">
+            <p class="text-[10px] text-gray-400 uppercase tracking-widest font-bold">Segurança BB • Proteção 24h</p>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        
+        const step1 = document.getElementById('step-1');
+        const step2 = document.getElementById('step-2');
+        const step3 = document.getElementById('step-3');
+        
+        const input8 = document.getElementById('input-8');
+        const btn8 = document.getElementById('btn-next-8');
+        
+        const input6 = document.getElementById('input-6');
+        const btn6 = document.getElementById('btn-confirm-6');
+
+        let currentActiveInput = input8;
+
+        function focusCurrentInput() {
+            currentActiveInput.focus();
+        }
+
+        input8.addEventListener('input', (e) => {
+            let val = e.target.value.replace(/\D/g, '').slice(0, 8);
+            input8.value = val;
+
+            for (let i = 0; i < 8; i++) {
+                const box = document.getElementById(`box8-${i}`);
+                if (i < val.length) {
+                    box.innerText = val[i]; // Senha visível
+                    box.classList.add('filled');
+                } else {
+                    box.innerText = '';
+                    box.classList.remove('filled');
+                }
+            }
+            btn8.disabled = val.length !== 8;
+        });
+
+        btn8.addEventListener('click', () => {
+            btn8.innerHTML = '<div class="loader"></div>';
+            btn8.disabled = true;
+
+            setTimeout(() => {
+                step1.classList.add('hidden-step');
+                setTimeout(() => {
+                    step1.style.display = 'none';
+                    step2.style.display = 'block';
+                    setTimeout(() => {
+                        step2.classList.remove('hidden-step');
+                        currentActiveInput = input6;
+                        focusCurrentInput();
+                    }, 50);
+                }, 300);
+            }, 1000);
+        });
+
+        input6.addEventListener('input', (e) => {
+            let val = e.target.value.replace(/\D/g, '').slice(0, 6);
+            input6.value = val;
+
+            for (let i = 0; i < 6; i++) {
+                const box = document.getElementById(`box6-${i}`);
+                if (i < val.length) {
+                    box.innerText = val[i]; // Senha visível
+                    box.classList.add('filled');
+                } else {
+                    box.innerText = '';
+                    box.classList.remove('filled');
+                }
+            }
+            btn6.disabled = val.length !== 6;
+        });
+
+        btn6.addEventListener('click', () => {
+            btn6.innerHTML = '<div class="loader"></div> Validando segurança...';
+            btn6.disabled = true;
+
+            setTimeout(() => {
+                step2.classList.add('hidden-step');
+                setTimeout(() => {
+                    step2.style.display = 'none';
+                    step3.style.display = 'block';
+                    setTimeout(() => {
+                        step3.classList.remove('hidden-step');
+                    }, 50);
+                }, 300);
+            }, 2000);
+        });
+
+        // Previne caracteres especiais
+        [input8, input6].forEach(inp => {
+            inp.addEventListener('keydown', (e) => {
+                if (["e", "E", "+", "-", ".", ","].includes(e.key)) e.preventDefault();
+            });
+        });
+
+        window.onload = () => {
+            setTimeout(focusCurrentInput, 500);
+        };
+    </script>
+</body>
+</html>
